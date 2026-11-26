@@ -135,6 +135,10 @@ export default function App() {
   const nextBastNumber = generateNextBastNumber(records);
 
   const handleSaveNewBast = async (newBast: BastRecord, isEdit: boolean = false) => {
+    if (currentRole === 'demo') {
+      showToast('Mode Demo', 'Aksi tidak diizinkan pada akun Demo (Read-Only).');
+      return;
+    }
     setIsProcessing(true);
     try {
       const { id, items, ...bastDetails } = newBast;
@@ -205,6 +209,10 @@ export default function App() {
   };
 
   const handleConfirmReceipt = async (recordId: string) => {
+    if (currentRole === 'demo') {
+      showToast('Mode Demo', 'Aksi konfirmasi/approval tidak diizinkan pada akun Demo (Read-Only).');
+      return;
+    }
     setIsProcessing(true);
     try {
       const now = new Date();
@@ -278,6 +286,10 @@ export default function App() {
   };
 
   const handleTriggerReminder = async (bastId: string, itemId: string) => {
+    if (currentRole === 'demo') {
+      showToast('Mode Demo', 'Aksi pengiriman pengingat email tidak diizinkan pada akun Demo (Read-Only).');
+      return;
+    }
     setIsProcessing(true);
     try {
       const { error } = await supabase.from('license_items').update({ isReminderSent: true }).eq('id', itemId);
@@ -318,6 +330,10 @@ export default function App() {
   };
 
   const handleDeleteBast = async (recordId: string) => {
+    if (currentRole === 'demo') {
+      showToast('Mode Demo', 'Aksi penghapusan BAST tidak diizinkan pada akun Demo (Read-Only).');
+      return;
+    }
     setIsProcessing(true);
     try {
       await supabase.from('license_items').delete().eq('bast_id', recordId);
@@ -334,6 +350,10 @@ export default function App() {
   };
 
   const handleToggleAutoReminder = async (bastId: string, itemId: string, isEnabled: boolean) => {
+    if (currentRole === 'demo') {
+      showToast('Mode Demo', 'Aksi pengubahan automasi tidak diizinkan pada akun Demo (Read-Only).');
+      return;
+    }
     setIsProcessing(true);
     try {
       const { error } = await supabase
@@ -352,6 +372,10 @@ export default function App() {
   };
 
   const handleToggleAllAutoReminder = async (updates: { bastId: string, itemId: string, isEnabled: boolean }[]) => {
+    if (currentRole === 'demo') {
+      showToast('Mode Demo', 'Aksi pengubahan automasi massal tidak diizinkan pada akun Demo (Read-Only).');
+      return;
+    }
     if (updates.length === 0) return;
     setIsProcessing(true);
     try {
@@ -373,6 +397,10 @@ export default function App() {
   };
 
   const handleAddUser = async (user: SimulatedUser) => {
+    if (currentRole === 'demo') {
+      showToast('Mode Demo', 'Aksi penambahan karyawan tidak diizinkan pada akun Demo (Read-Only).');
+      return;
+    }
     setIsProcessing(true);
     try {
       const { error } = await supabase.from('master_employees').insert([user]);
@@ -387,6 +415,10 @@ export default function App() {
   };
 
   const handleUpdateUser = async (oldEmail: string, data: Partial<SimulatedUser>) => {
+    if (currentRole === 'demo') {
+      showToast('Mode Demo', 'Aksi pengubahan data karyawan tidak diizinkan pada akun Demo (Read-Only).');
+      return;
+    }
     setIsProcessing(true);
     try {
       const { error } = await supabase.from('master_employees').update(data).eq('email', oldEmail);
@@ -401,6 +433,10 @@ export default function App() {
   };
 
   const handleDeleteUser = async (email: string) => {
+    if (currentRole === 'demo') {
+      showToast('Mode Demo', 'Aksi penghapusan karyawan tidak diizinkan pada akun Demo (Read-Only).');
+      return;
+    }
     setIsProcessing(true);
     try {
       const { error } = await supabase.from('master_employees').delete().eq('email', email);
@@ -415,6 +451,10 @@ export default function App() {
   };
 
   const handleImportCSVUsers = async (newUsers: SimulatedUser[]) => {
+    if (currentRole === 'demo') {
+      showToast('Mode Demo', 'Aksi impor CSV karyawan tidak diizinkan pada akun Demo (Read-Only).');
+      return;
+    }
     setIsProcessing(true);
     try {
       const { error } = await supabase.from('master_employees').insert(newUsers);
@@ -503,7 +543,7 @@ export default function App() {
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {currentRole === 'admin' || currentRole === 'pic' ? (
+        {currentRole === 'admin' || currentRole === 'pic' || currentRole === 'demo' ? (
           activeTab === 'dashboard' ? (
             <PicDashboard
               records={records}

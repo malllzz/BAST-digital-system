@@ -24,11 +24,11 @@ export const EmployeeManagementTab: React.FC<EmployeeManagementTabProps> = ({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<SimulatedUser | null>(null);
   const [formData, setFormData] = useState<SimulatedUser>({
-    name: '', 
-    nik: '', 
-    email: '', 
-    department: '', 
-    role: 'user', 
+    name: '',
+    nik: '',
+    email: '',
+    department: '',
+    role: 'user',
     password: 'User*Tije26'
   });
 
@@ -52,12 +52,12 @@ export const EmployeeManagementTab: React.FC<EmployeeManagementTabProps> = ({
     reader.onload = (event) => {
       const csvText = event.target?.result as string;
       const lines = csvText.split('\n').filter((line) => line.trim() !== '');
-      
+
       const importedUsers: SimulatedUser[] = [];
-      
+
       for (let i = 1; i < lines.length; i++) {
         const columns = lines[i].split(',').map(col => col.trim());
-        
+
         if (columns.length >= 4) {
           importedUsers.push({
             name: columns[0] || 'Unknown',
@@ -65,9 +65,9 @@ export const EmployeeManagementTab: React.FC<EmployeeManagementTabProps> = ({
             email: columns[2] || `user${i}@corp.id`,
             department: columns[3] || 'General',
             password: 'User*Tije26',
-            role: (columns[4]?.toLowerCase() === 'admin' || columns[4]?.toLowerCase() === 'pic') 
-                  ? columns[4].toLowerCase() as UserRole 
-                  : 'user',
+            role: ['admin', 'pic', 'demo'].includes(columns[4]?.toLowerCase())
+              ? columns[4].toLowerCase() as UserRole
+              : 'user',
           });
         }
       }
@@ -77,7 +77,7 @@ export const EmployeeManagementTab: React.FC<EmployeeManagementTabProps> = ({
       } else {
         alert("Gagal membaca CSV. Pastikan formatnya: nama,nik,email,departemen,role");
       }
-      
+
       if (fileInputRef.current) fileInputRef.current.value = '';
     };
 
@@ -87,8 +87,8 @@ export const EmployeeManagementTab: React.FC<EmployeeManagementTabProps> = ({
   // FUNGSI MEMBUKA MODAL
   const openAddModal = () => {
     setEditingUser(null);
-    setFormData({ 
-      name: '', nik: '', email: '', department: '', role: 'user', password: 'User*Tije26' 
+    setFormData({
+      name: '', nik: '', email: '', department: '', role: 'user', password: 'User*Tije26'
     });
     setShowPassword(false);
     setIsModalOpen(true);
@@ -96,9 +96,9 @@ export const EmployeeManagementTab: React.FC<EmployeeManagementTabProps> = ({
 
   const openEditModal = (user: SimulatedUser) => {
     setEditingUser(user);
-    setFormData({ 
-      ...user, 
-      password: user.password || 'User*Tije26' 
+    setFormData({
+      ...user,
+      password: user.password || 'User*Tije26'
     });
     setShowPassword(false);
     setIsModalOpen(true);
@@ -124,7 +124,7 @@ export const EmployeeManagementTab: React.FC<EmployeeManagementTabProps> = ({
           <h2 className="text-xl font-bold text-slate-800">Manajemen Data Karyawan</h2>
           <p className="text-sm text-slate-500">Kelola daftar profil, departemen, dan hak akses (Role)</p>
         </div>
-        
+
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <input
             type="file"
@@ -140,7 +140,7 @@ export const EmployeeManagementTab: React.FC<EmployeeManagementTabProps> = ({
             <Upload className="w-4 h-4" />
             <span>Import CSV</span>
           </button>
-          
+
           <button
             onClick={openAddModal}
             className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition-colors shadow-sm cursor-pointer"
@@ -211,14 +211,15 @@ export const EmployeeManagementTab: React.FC<EmployeeManagementTabProps> = ({
                       </div>
                     </td>
                     <td className="px-6 py-4 text-center">
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border ${
-                        user.role === 'admin' 
-                          ? 'bg-purple-50 text-purple-700 border-purple-200'
-                          : user.role === 'pic'
+                      <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border ${user.role === 'admin'
+                        ? 'bg-purple-50 text-purple-700 border-purple-200'
+                        : user.role === 'pic'
                           ? 'bg-blue-50 text-blue-700 border-blue-200'
-                          : 'bg-slate-100 text-slate-600 border-slate-200'
-                      }`}>
-                        {user.role === 'admin' || user.role === 'pic' ? (
+                          : user.role === 'demo'
+                            ? 'bg-amber-50 text-amber-700 border-amber-200'
+                            : 'bg-slate-100 text-slate-600 border-slate-200'
+                        }`}>
+                        {user.role === 'admin' || user.role === 'pic' || user.role === 'demo' ? (
                           <Shield className="w-3 h-3" />
                         ) : (
                           <User className="w-3 h-3" />
@@ -228,14 +229,14 @@ export const EmployeeManagementTab: React.FC<EmployeeManagementTabProps> = ({
                     </td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <button 
+                        <button
                           onClick={() => openEditModal(user)}
                           className="p-1.5 text-slate-400 hover:text-blue-600 bg-white hover:bg-blue-50 border border-slate-200 rounded-lg transition-colors cursor-pointer"
                           title="Edit Karyawan"
                         >
                           <Edit className="w-4 h-4" />
                         </button>
-                        <button 
+                        <button
                           onClick={() => {
                             if (window.confirm(`Yakin ingin menghapus ${user.name} dari sistem?`)) {
                               onDeleteUser(user.email);
@@ -264,71 +265,72 @@ export const EmployeeManagementTab: React.FC<EmployeeManagementTabProps> = ({
               <h3 className="font-bold">
                 {editingUser ? 'Edit Data Karyawan' : 'Tambah Karyawan Baru'}
               </h3>
-              <button 
-                type="button" 
-                onClick={() => setIsModalOpen(false)} 
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
                 className="text-slate-400 hover:text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            
+
             <form onSubmit={handleSubmit} className="p-5 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold mb-1 text-slate-700">Nama Lengkap</label>
-                  <input 
-                    required 
-                    type="text" 
-                    value={formData.name} 
-                    onChange={e => setFormData({...formData, name: e.target.value})} 
-                    className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500" 
+                  <input
+                    required
+                    type="text"
+                    value={formData.name}
+                    onChange={e => setFormData({ ...formData, name: e.target.value })}
+                    className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold mb-1 text-slate-700">NIK</label>
-                  <input 
-                    required 
-                    type="text" 
-                    value={formData.nik} 
-                    onChange={e => setFormData({...formData, nik: e.target.value})} 
-                    className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500" 
+                  <input
+                    required
+                    type="text"
+                    value={formData.nik}
+                    onChange={e => setFormData({ ...formData, nik: e.target.value })}
+                    className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold mb-1 text-slate-700">Email M365 (Unik)</label>
-                <input 
-                  required 
-                  type="email" 
-                  value={formData.email} 
-                  onChange={e => setFormData({...formData, email: e.target.value})} 
-                  className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500" 
+                <input
+                  required
+                  type="email"
+                  value={formData.email}
+                  onChange={e => setFormData({ ...formData, email: e.target.value })}
+                  className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold mb-1 text-slate-700">Departemen</label>
-                  <input 
-                    required 
-                    type="text" 
-                    value={formData.department} 
-                    onChange={e => setFormData({...formData, department: e.target.value})} 
-                    className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500" 
+                  <input
+                    required
+                    type="text"
+                    value={formData.department}
+                    onChange={e => setFormData({ ...formData, department: e.target.value })}
+                    className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold mb-1 text-slate-700">Role Aplikasi</label>
-                  <select 
-                    value={formData.role} 
-                    onChange={e => setFormData({...formData, role: e.target.value as UserRole})} 
+                  <select
+                    value={formData.role}
+                    onChange={e => setFormData({ ...formData, role: e.target.value as UserRole })}
                     className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="user">USER</option>
                     <option value="pic">PIC</option>
                     <option value="admin">ADMIN</option>
+                    <option value="demo">DEMO</option>
                   </select>
                 </div>
               </div>
@@ -336,12 +338,12 @@ export const EmployeeManagementTab: React.FC<EmployeeManagementTabProps> = ({
               <div>
                 <label className="block text-xs font-semibold mb-1 text-slate-700">Password Sistem</label>
                 <div className="relative">
-                  <input 
-                    required 
+                  <input
+                    required
                     type={showPassword ? "text" : "password"}
-                    value={formData.password} 
-                    onChange={e => setFormData({...formData, password: e.target.value})} 
-                    className="w-full text-sm border border-slate-200 rounded-lg pl-3 pr-10 py-2 outline-none focus:ring-2 focus:ring-blue-500" 
+                    value={formData.password}
+                    onChange={e => setFormData({ ...formData, password: e.target.value })}
+                    className="w-full text-sm border border-slate-200 rounded-lg pl-3 pr-10 py-2 outline-none focus:ring-2 focus:ring-blue-500"
                   />
                   <button
                     type="button"
@@ -354,15 +356,15 @@ export const EmployeeManagementTab: React.FC<EmployeeManagementTabProps> = ({
               </div>
 
               <div className="pt-4 flex gap-2 justify-end border-t border-slate-100">
-                <button 
-                  type="button" 
-                  onClick={() => setIsModalOpen(false)} 
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
                   className="px-4 py-2 border border-slate-200 rounded-lg text-sm font-medium hover:bg-slate-50 cursor-pointer"
                 >
                   Batal
                 </button>
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 cursor-pointer"
                 >
                   Simpan Data

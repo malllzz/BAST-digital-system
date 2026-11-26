@@ -1,6 +1,6 @@
 import React from 'react';
 import { X, Printer, ShieldCheck, Clock, CheckCircle, User } from 'lucide-react';
-import { BastRecord } from '../types';
+import { BastRecord, UserRole } from '../types';
 
 interface BastDetailModalProps {
   isOpen: boolean;
@@ -9,7 +9,7 @@ interface BastDetailModalProps {
   onConfirmReceipt?: (recordId: string) => void;
   isUserView?: boolean;
   canConfirm?: boolean;
-  viewerRole?: 'user' | 'pic' | 'admin'; // <-- TAMBAHKAN INI
+  viewerRole?: UserRole;
 }
 
 export const BastDetailModal: React.FC<BastDetailModalProps> = ({

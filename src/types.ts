@@ -44,7 +44,7 @@ export interface BastRecord {
   items: LicenseItem[];
 }
 
-export type UserRole = 'admin' | 'pic' | 'user';
+export type UserRole = 'admin' | 'pic' | 'user' | 'demo';
 
 export interface SimulatedUser {
   name: string;
