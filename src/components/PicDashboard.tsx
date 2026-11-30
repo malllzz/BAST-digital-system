@@ -41,19 +41,56 @@ export const PicDashboard: React.FC<PicDashboardProps> = ({
   const pendingPicCount = records.filter((r) => r.status === 'Pending PIC').length;
   const completedCount = records.filter((r) => r.status === 'Selesai').length;
 
-  const expiringCount = useMemo(() => {
+const expiringCount = useMemo(() => {
     let count = 0;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
     records.forEach((r) => {
-      r.items?.forEach((item) => {
-        if (item.licenseType !== 'Perpetual' && item.expiryDate) {
-          const days = calculateDaysRemaining(item.expiryDate);
-          // Hitung seluruh lisensi H-30 (termasuk yang sudah lewat tanggal expired)
-          if (days !== null && days <= 30) {
-            count++;
+      if (!r.items || !Array.isArray(r.items)) return;
+
+      r.items.forEach((item) => {
+        // 1. Abaikan lisensi Perpetual dan item tanpa expiryDate
+        if (item.licenseType === 'Perpetual' || !item.expiryDate) return;
+
+        // 2. Parse tanggal secara aman (mendukung YYYY-MM-DD, DD/MM/YYYY, DD-MM-YYYY)
+        let expDate: Date | null = null;
+
+        if (item.expiryDate.includes('/')) {
+          const parts = item.expiryDate.split('/');
+          if (parts.length === 3) {
+            // Format DD/MM/YYYY
+            expDate = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
           }
+        } else if (item.expiryDate.includes('-')) {
+          const parts = item.expiryDate.split('-');
+          if (parts.length === 3 && parts[0].length === 2) {
+            // Format DD-MM-YYYY
+            expDate = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+          } else {
+            // Format YYYY-MM-DD
+            expDate = new Date(item.expiryDate);
+          }
+        } else {
+          expDate = new Date(item.expiryDate);
+        }
+
+        // Pastikan tanggal valid
+        if (!expDate || isNaN(expDate.getTime())) return;
+
+        expDate.setHours(0, 0, 0, 0);
+
+        // 3. Hitung selisih hari
+        const diffTime = expDate.getTime() - today.getTime();
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+        // 4. Masukkan seluruh lisensi dengan sisa hari <= 30 (termasuk yang sudah lewat/expired)
+        if (diffDays <= 30) {
+          count++;
         }
       });
     });
+
     return count;
   }, [records]);
 
