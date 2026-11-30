@@ -44,26 +44,29 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          
-          {/* Logo & Title (Berdasarkan referensi desain baru) */}
-          <div className="flex items-center gap-3 md:gap-4 py-2">
+
+          {/* Logo & Title */}
+          <div
+            onClick={() => setActiveTab('dashboard')}
+            className="flex items-center gap-3 md:gap-4 py-2 cursor-pointer hover:opacity-85 transition-opacity"
+            title="Kembali ke Dashboard Utama"
+          >
             {/* Logo Transjakarta */}
-            <img 
-              src="/transjakarta-logo.png" 
-              alt=" Transjakarta Logo" 
-              className="h-7 sm:h-8 md:h-10 w-auto object-contain" 
+            <img
+              src="/transjakarta-logo.png"
+              alt="Transjakarta Logo"
+              className="h-7 sm:h-8 md:h-10 w-auto object-contain"
             />
-            
+
             {/* Garis Pemisah Vertikal */}
             <div className="hidden sm:block h-10 w-px bg-slate-300"></div>
-            
-            {/* Typography BAST Digital IT */}
+
+            {/* Typography BAST DIGITAL IT */}
             <div className="hidden sm:flex flex-col justify-center gap-1">
               <div className="flex items-center gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#ebf4ff] text-[#00519c] border border-[#d1e3fa]">
                   BAST DIGITAL IT
                 </span>
-                {/* Badge Role User (Admin/PIC) */}
                 <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
                   {currentRole}
                 </span>
@@ -97,34 +100,31 @@ export const Navbar: React.FC<NavbarProps> = ({
             <nav className="flex space-x-2">
               <button
                 onClick={() => setActiveTab('dashboard')}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 ${
-                  activeTab === 'dashboard'
-                    ? 'bg-blue-50 text-blue-700 font-semibold'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                }`}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 ${activeTab === 'dashboard'
+                  ? 'bg-blue-50 text-blue-700 font-semibold'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  }`}
               >
                 <FileBarChart2 className="w-3.5 h-3.5" />
                 <span>Semua BAST</span>
               </button>
               <button
                 onClick={() => setActiveTab('monitoring')}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 ${
-                  activeTab === 'monitoring'
-                    ? 'bg-blue-50 text-blue-700 font-semibold'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                }`}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 ${activeTab === 'monitoring'
+                  ? 'bg-blue-50 text-blue-700 font-semibold'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  }`}
               >
                 <Clock className="w-3.5 h-3.5" />
                 <span>Monitoring (H-30)</span>
               </button>
-              
+
               <button
                 onClick={() => setActiveTab('employees')}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 ${
-                  activeTab === 'employees'
-                    ? 'bg-blue-50 text-blue-700 font-semibold'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                }`}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 ${activeTab === 'employees'
+                  ? 'bg-blue-50 text-blue-700 font-semibold'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  }`}
               >
                 <Users className="w-3.5 h-3.5" />
                 <span>Manajemen Karyawan</span>

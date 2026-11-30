@@ -30,9 +30,9 @@ export const PicDashboard: React.FC<PicDashboardProps> = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
-  const [poFilter, setPoFilter] = useState<string>('all'); 
+  const [poFilter, setPoFilter] = useState<string>('all');
   const [yearFilter, setYearFilter] = useState<string>('all');
-  const [sortOption, setSortOption] = useState<string>('date_desc'); 
+  const [sortOption, setSortOption] = useState<string>('date_desc');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -44,10 +44,11 @@ export const PicDashboard: React.FC<PicDashboardProps> = ({
   const expiringCount = useMemo(() => {
     let count = 0;
     records.forEach((r) => {
-      r.items.forEach((item) => {
+      r.items?.forEach((item) => {
         if (item.licenseType !== 'Perpetual' && item.expiryDate) {
           const days = calculateDaysRemaining(item.expiryDate);
-          if (days !== null && days >= 0 && days <= 30) {
+          // Hitung seluruh lisensi H-30 (termasuk yang sudah lewat tanggal expired)
+          if (days !== null && days <= 30) {
             count++;
           }
         }
@@ -121,7 +122,7 @@ export const PicDashboard: React.FC<PicDashboardProps> = ({
     }
 
     const excelData = filteredAndSortedRecords.map(rec => {
-      const softwareList = rec.items.map(it => 
+      const softwareList = rec.items.map(it =>
         `${it.softwareName} (${it.licenseType} - ${it.expiryDate || 'N/A'})`
       ).join(" | ");
 
@@ -182,7 +183,7 @@ export const PicDashboard: React.FC<PicDashboardProps> = ({
         const wsname = wb.SheetNames[0];
         const ws = wb.Sheets[wsname];
         const data = XLSX.utils.sheet_to_json(ws);
-        
+
         if (onImportBast) onImportBast(data);
         if (fileInputRef.current) fileInputRef.current.value = '';
       } catch (error) {
@@ -196,7 +197,7 @@ export const PicDashboard: React.FC<PicDashboardProps> = ({
     <div id="pic-dashboard-view" className="space-y-6">
       {/* Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        
+
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
           <div>
             <p className="text-xs font-medium text-slate-500">Total BAST Diterbitkan</p>
@@ -218,15 +219,15 @@ export const PicDashboard: React.FC<PicDashboardProps> = ({
             </div>
           </div>
           <div className="flex gap-2">
-            <div 
-              onClick={() => setStatusFilter('Pending User')} 
+            <div
+              onClick={() => setStatusFilter('Pending User')}
               className="flex-1 bg-amber-50 hover:bg-amber-100 rounded-xl p-2 cursor-pointer border border-amber-100/50 transition-colors text-center"
             >
               <div className="text-lg font-bold text-amber-700">{pendingUserCount}</div>
               <div className="text-[10px] text-amber-600 font-medium">User</div>
             </div>
-            <div 
-              onClick={() => setStatusFilter('Pending PIC')} 
+            <div
+              onClick={() => setStatusFilter('Pending PIC')}
               className="flex-1 bg-sky-50 hover:bg-sky-100 rounded-xl p-2 cursor-pointer border border-sky-100/50 transition-colors text-center"
             >
               <div className="text-lg font-bold text-sky-700">{pendingPicCount}</div>
@@ -349,13 +350,13 @@ export const PicDashboard: React.FC<PicDashboardProps> = ({
             <FileSpreadsheet className="w-3.5 h-3.5" />
             <span>Download Template</span>
           </button>
-          
-          <input 
-            type="file" 
-            ref={fileInputRef} 
-            onChange={handleFileUpload} 
-            accept=".xlsx, .csv" 
-            className="hidden" 
+
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileUpload}
+            accept=".xlsx, .csv"
+            className="hidden"
           />
           <button
             type="button"
@@ -429,15 +430,14 @@ export const PicDashboard: React.FC<PicDashboardProps> = ({
                           <div key={it.id} className="flex flex-col gap-0.5 p-1.5 rounded-lg bg-slate-50 border border-slate-100">
                             <div className="flex items-center justify-between">
                               <span className="font-medium text-slate-700 truncate" title={it.softwareName}>{it.softwareName}</span>
-                              <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${
-                                it.licenseType === 'Perpetual' ? 'bg-purple-100 text-purple-700' : 
+                              <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${it.licenseType === 'Perpetual' ? 'bg-purple-100 text-purple-700' :
                                 it.licenseType === 'Tahunan' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700'
-                              }`}>
+                                }`}>
                                 {it.licenseType}
                               </span>
                             </div>
                             {it.licenseType !== 'Perpetual' && (
-                               <div className="text-[9px] text-slate-400">Exp: {it.expiryDate}</div>
+                              <div className="text-[9px] text-slate-400">Exp: {it.expiryDate}</div>
                             )}
                           </div>
                         ))}
@@ -482,7 +482,7 @@ export const PicDashboard: React.FC<PicDashboardProps> = ({
                             <button
                               onClick={() => {
                                 if (window.confirm(`User belum konfirmasi. Apakah Anda ingin bypass dan validasi dokumen ini secara paksa sebagai Admin?`)) {
-                                  if(onForceCompleteBast) onForceCompleteBast(rec.id);
+                                  if (onForceCompleteBast) onForceCompleteBast(rec.id);
                                 }
                               }}
                               className="text-[9px] text-amber-600 hover:text-amber-800 underline font-medium cursor-pointer"
@@ -515,24 +515,24 @@ export const PicDashboard: React.FC<PicDashboardProps> = ({
                           </button>
                         </div>
                         <div className="flex items-center gap-1.5 mt-1 border-t border-slate-100 pt-1.5 w-full justify-end">
-                           <button
-                              onClick={() => onEditBast && onEditBast(rec)}
-                              title="Edit Data BAST"
-                              className="p-1.5 text-slate-400 hover:text-amber-600 transition-colors cursor-pointer"
-                            >
-                              <Edit className="w-3.5 h-3.5" />
-                           </button>
-                           <button
-                              onClick={() => {
-                                if (window.confirm(`PERINGATAN: Hapus permanen BAST ${rec.bastNumber}?`)) {
-                                  if(onDeleteBast) onDeleteBast(rec.id);
-                                }
-                              }}
-                              title="Hapus BAST"
-                              className="p-1.5 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                           </button>
+                          <button
+                            onClick={() => onEditBast && onEditBast(rec)}
+                            title="Edit Data BAST"
+                            className="p-1.5 text-slate-400 hover:text-amber-600 transition-colors cursor-pointer"
+                          >
+                            <Edit className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => {
+                              if (window.confirm(`PERINGATAN: Hapus permanen BAST ${rec.bastNumber}?`)) {
+                                if (onDeleteBast) onDeleteBast(rec.id);
+                              }
+                            }}
+                            title="Hapus BAST"
+                            className="p-1.5 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
                         </div>
                       </div>
                     </td>
