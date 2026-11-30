@@ -53,29 +53,25 @@ const expiringCount = useMemo(() => {
         // 1. Abaikan lisensi Perpetual dan item tanpa expiryDate
         if (item.licenseType === 'Perpetual' || !item.expiryDate) return;
 
-        // 2. Parse tanggal secara aman (mendukung YYYY-MM-DD, DD/MM/YYYY, DD-MM-YYYY)
+        // 2. Parse tanggal secara aman (mendukung format YYYY-MM-DD, DD/MM/YYYY, DD-MM-YYYY)
         let expDate: Date | null = null;
 
         if (item.expiryDate.includes('/')) {
           const parts = item.expiryDate.split('/');
           if (parts.length === 3) {
-            // Format DD/MM/YYYY
             expDate = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
           }
         } else if (item.expiryDate.includes('-')) {
           const parts = item.expiryDate.split('-');
           if (parts.length === 3 && parts[0].length === 2) {
-            // Format DD-MM-YYYY
             expDate = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
           } else {
-            // Format YYYY-MM-DD
             expDate = new Date(item.expiryDate);
           }
         } else {
           expDate = new Date(item.expiryDate);
         }
 
-        // Pastikan tanggal valid
         if (!expDate || isNaN(expDate.getTime())) return;
 
         expDate.setHours(0, 0, 0, 0);
@@ -84,8 +80,8 @@ const expiringCount = useMemo(() => {
         const diffTime = expDate.getTime() - today.getTime();
         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-        // 4. Masukkan seluruh lisensi dengan sisa hari <= 30 (termasuk yang sudah lewat/expired)
-        if (diffDays <= 30) {
+        // 4. Kriteria Resmi H-30: Sisa hari antara 0 s/d 30 hari ke depan (Sama Persis dengan Tab Monitoring)
+        if (diffDays >= 0 && diffDays <= 30) {
           count++;
         }
       });
